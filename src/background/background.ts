@@ -18,34 +18,16 @@ import { queryState } from "../infrastructure/chrome/idle";
 import { fetchToken } from "../infrastructure/identityFlowAuth/identityFlowAuth";
 import IdleState = chrome.idle.IdleState;
 import InstalledDetails = chrome.runtime.InstalledDetails;
-import { storeTokenOnStorage } from "../infrastructure/localStorage/localStorageService";
+import {
+	isBadgeIconFlagEnabled,
+	isNotificationFlagEnabled,
+	storeTokenOnStorage,
+} from "../infrastructure/localStorage/localStorageService";
 import { isFirefox } from "../infrastructure/utils/browserFinder";
 
 // Firefox MV3 requires using browser.runtime with Promise returns
 // Chrome uses chrome.runtime with sendResponse callback
 // Reference: https://bugzilla.mozilla.org/show_bug.cgi?id=1843898
-
-// ---------------------------------------------------------------------------
-// FIX: Firefox does not persist alarms between browser sessions (and its
-// background page is non-persistent), so the alarms must be re-created from
-// the saved settings every time the background script starts.
-// ---------------------------------------------------------------------------
-
-// Values are stored as strings ("true"/"false"), so compare against the string.
-const readSettings = async (): Promise<{
-	badgeEnabled: boolean;
-	notificationsEnabled: boolean;
-}> => {
-	const stored = await chrome.storage.local.get([
-		"tle-badge-icon-enable",
-		"tle-notifications-enable",
-	]);
-	const isOn = (value: unknown) => value === true || value === "true";
-	return {
-		badgeEnabled: isOn(stored["tle-badge-icon-enable"]),
-		notificationsEnabled: isOn(stored["tle-notifications-enable"]),
-	};
-};
 
 const ensureAlarm = async (name: string, periodInMinutes: number) => {
 	const existing = await chrome.alarms.get(name);
@@ -56,9 +38,15 @@ const ensureAlarm = async (name: string, periodInMinutes: number) => {
 	}
 };
 
+// ---------------------------------------------------------------------------
+// FIX: Firefox does not persist alarms between browser sessions (and its
+// background page is non-persistent), so the alarms must be re-created from
+// the saved settings every time the background script starts.
+// ---------------------------------------------------------------------------
 const restoreAlarms = async () => {
 	try {
-		const { badgeEnabled, notificationsEnabled } = await readSettings();
+		const notificationsEnabled = await isNotificationFlagEnabled();
+		const badgeEnabled = await isBadgeIconFlagEnabled();
 		if (badgeEnabled) {
 			await ensureAlarm(BADGE_ICON_ALARM_NAME, 1);
 		}
