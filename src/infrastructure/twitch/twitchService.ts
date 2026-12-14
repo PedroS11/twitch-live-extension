@@ -44,7 +44,11 @@ export const getCurrentUser = async (): Promise<
 > => {
 	try {
 		return await validateTwitchToken();
-	} catch (e) {
+	} catch (error) {
+		console.error(
+			"Error getting current user",
+			JSON.stringify(error?.response?.data) || error.message,
+		);
 		return undefined;
 	}
 };

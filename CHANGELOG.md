@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.4 (December 2026)
+
+### Fixes:
+- Fix vulnerabilities
+
+
 ## 4.3.3 (November 2026)
 
 ### Fixes:

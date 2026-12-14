@@ -96,16 +96,12 @@ export const getTwitchStreams = async (
 		if (before) {
 			url.searchParams.append("before", before);
 		}
-		usersIds.length &&
-			usersIds.map((userId) => url.searchParams.append("user_id", userId));
-		gamesIds.length &&
-			gamesIds.map((gameId) => url.searchParams.append("game_id", gameId));
-		languages.length &&
-			languages.map((lang) => url.searchParams.append("language", lang));
-		usersLogins.length &&
-			usersLogins.map((userLogin) =>
-				url.searchParams.append("user_login", userLogin),
-			);
+		usersIds.map((userId) => url.searchParams.append("user_id", userId));
+		gamesIds.map((gameId) => url.searchParams.append("game_id", gameId));
+		languages.map((lang) => url.searchParams.append("language", lang));
+		usersLogins.map((userLogin) =>
+			url.searchParams.append("user_login", userLogin),
+		);
 		url.searchParams.append("first", first.toString());
 
 		const response: AxiosResponse<GetStreamsResponse> =

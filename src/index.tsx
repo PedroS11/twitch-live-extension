@@ -3,7 +3,7 @@ import ReactDOM from "react-dom";
 import darkTheme from "./theme/darkTheme";
 import { ThemeProvider } from "@mui/material";
 import CssBaseline from "@mui/material/CssBaseline";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route } from "react-router-dom";
 import { Header } from "./components/common/header/Header";
 import { Footer } from "./components/common/footer/Footer";
 import "./index.css";
@@ -16,12 +16,20 @@ const FollowedStreams = React.lazy(
 
 const routing = (
 	<ThemeProvider theme={darkTheme}>
-		<BrowserRouter>
+		<HashRouter>
 			<CssBaseline />
 			<Header />
 			<Routes>
 				<Route
-					path={"/explore"}
+					path="/"
+					element={
+						<React.Suspense fallback={<>...</>}>
+							<FollowedStreams />
+						</React.Suspense>
+					}
+				/>
+				<Route
+					path="/explore"
 					element={
 						<React.Suspense fallback={<>...</>}>
 							<Explore />
@@ -29,7 +37,7 @@ const routing = (
 					}
 				/>
 				<Route
-					path={"/settings"}
+					path="/settings"
 					element={
 						<React.Suspense fallback={<>...</>}>
 							<Settings />
@@ -46,7 +54,7 @@ const routing = (
 				/>
 			</Routes>
 			<Footer />
-		</BrowserRouter>
+		</HashRouter>
 	</ThemeProvider>
 );
 

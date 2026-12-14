@@ -8,7 +8,7 @@ import { StreamsListItem } from "./StreamsListItem";
 
 interface FollowsStreamListProps {
 	liveStreams: FollowedStream[];
-	onScroll?: (event: any) => void;
+	onScroll?: (event: unknown) => void;
 	loadingMore?: boolean;
 }
 

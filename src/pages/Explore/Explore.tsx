@@ -8,7 +8,7 @@ import {
 } from "../../components/streamsList/StreamsList";
 import { getTokenFromStorage } from "../../infrastructure/localStorage/localStorageService";
 
-const isAtTheBottom = (event: any): boolean => {
+const isAtTheBottom = (event: unknown): boolean => {
 	// The total height you can scroll
 	const liveStreamListScrollHeight: number = event.target.scrollHeight;
 	const scrollPosition: number = event.target.scrollTop;
@@ -37,7 +37,7 @@ const Explore = () => {
 		(state) => state.resetTopLivestreams,
 	);
 
-	const loadMoreItems = async (event: any) => {
+	const loadMoreItems = async (event: unknown) => {
 		if (isAtTheBottom(event) && !loadingMoreFinished && !loadingMore) {
 			await fetchMoreTopLivestreams();
 		}
@@ -61,7 +61,7 @@ const Explore = () => {
 			{!loading && topLivestreams.length > 0 && (
 				<StreamsList
 					liveStreams={topLivestreams}
-					onScroll={async (e: any) => await loadMoreItems(e)}
+					onScroll={async (e: unknown) => await loadMoreItems(e)}
 					loadingMore={loadingMore}
 				/>
 			)}

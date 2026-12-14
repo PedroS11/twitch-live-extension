@@ -5,7 +5,7 @@ import {
 	BottomNavigationProps,
 	Divider,
 } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import SettingsIcon from "@mui/icons-material/Settings";
 import ExploreIcon from "@mui/icons-material/Explore";
@@ -21,32 +21,29 @@ const FooterWrapper = styled(BottomNavigation)<BottomNavigationProps>(() => ({
 }));
 
 export const Footer = () => {
-	const [value, setValue] = React.useState(0);
+	const { pathname } = useLocation();
 
 	return (
 		<>
 			<Divider />
-			<FooterWrapper
-				showLabels
-				value={value}
-				onChange={(event, newValue) => {
-					setValue(newValue);
-				}}
-			>
+			<FooterWrapper showLabels value={pathname}>
 				<BottomNavigationAction
 					label="Favorites"
+					value="/"
 					component={Link}
 					to="/"
 					icon={<FavoriteIcon />}
 				/>
 				<BottomNavigationAction
 					label="Explore"
+					value="/explore"
 					component={Link}
 					to="/explore"
 					icon={<ExploreIcon />}
 				/>
 				<BottomNavigationAction
 					label="Settings"
+					value="/settings"
 					component={Link}
 					to="/settings"
 					icon={<SettingsIcon />}
