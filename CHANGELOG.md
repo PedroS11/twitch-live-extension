@@ -5,7 +5,6 @@
 ### Fixes:
 - Fix vulnerabilities
 
-
 ## 4.3.3 (November 2026)
 
 ### Fixes:
