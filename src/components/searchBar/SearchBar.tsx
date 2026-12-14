@@ -43,7 +43,7 @@ interface SearchBarProps {
 	onChangeHandler: React.ChangeEventHandler<
 		HTMLTextAreaElement | HTMLInputElement
 	>;
-	inputRef: React.Ref<any>;
+	inputRef: React.Ref<unknown>;
 }
 export const SearchBar = ({ onChangeHandler, inputRef }: SearchBarProps) => {
 	return (
