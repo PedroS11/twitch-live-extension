@@ -6,6 +6,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { Header } from "./components/common/header/Header";
 import { Footer } from "./components/common/footer/Footer";
+import { HostPermissionsGate } from "./components/hostPermissions/HostPermissionsGate";
 import "./index.css";
 
 const Explore = React.lazy(() => import("./pages/Explore/Explore"));
@@ -19,40 +20,42 @@ const routing = (
 		<HashRouter>
 			<CssBaseline />
 			<Header />
-			<Routes>
-				<Route
-					path="/"
-					element={
-						<React.Suspense fallback={<>...</>}>
-							<FollowedStreams />
-						</React.Suspense>
-					}
-				/>
-				<Route
-					path="/explore"
-					element={
-						<React.Suspense fallback={<>...</>}>
-							<Explore />
-						</React.Suspense>
-					}
-				/>
-				<Route
-					path="/settings"
-					element={
-						<React.Suspense fallback={<>...</>}>
-							<Settings />
-						</React.Suspense>
-					}
-				/>
-				<Route
-					path="*"
-					element={
-						<React.Suspense fallback={<>...</>}>
-							<FollowedStreams />
-						</React.Suspense>
-					}
-				/>
-			</Routes>
+			<HostPermissionsGate>
+				<Routes>
+					<Route
+						path="/"
+						element={
+							<React.Suspense fallback={<>...</>}>
+								<FollowedStreams />
+							</React.Suspense>
+						}
+					/>
+					<Route
+						path="/explore"
+						element={
+							<React.Suspense fallback={<>...</>}>
+								<Explore />
+							</React.Suspense>
+						}
+					/>
+					<Route
+						path="/settings"
+						element={
+							<React.Suspense fallback={<>...</>}>
+								<Settings />
+							</React.Suspense>
+						}
+					/>
+					<Route
+						path="*"
+						element={
+							<React.Suspense fallback={<>...</>}>
+								<FollowedStreams />
+							</React.Suspense>
+						}
+					/>
+				</Routes>
+			</HostPermissionsGate>
 			<Footer />
 		</HashRouter>
 	</ThemeProvider>
