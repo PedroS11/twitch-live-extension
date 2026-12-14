@@ -18,12 +18,45 @@ import { queryState } from "../infrastructure/chrome/idle";
 import { fetchToken } from "../infrastructure/identityFlowAuth/identityFlowAuth";
 import IdleState = chrome.idle.IdleState;
 import InstalledDetails = chrome.runtime.InstalledDetails;
-import { storeTokenOnStorage } from "../infrastructure/localStorage/localStorageService";
+import {
+	isBadgeIconFlagEnabled,
+	isNotificationFlagEnabled,
+	storeTokenOnStorage,
+} from "../infrastructure/localStorage/localStorageService";
 import { isFirefox } from "../infrastructure/utils/browserFinder";
 
 // Firefox MV3 requires using browser.runtime with Promise returns
 // Chrome uses chrome.runtime with sendResponse callback
 // Reference: https://bugzilla.mozilla.org/show_bug.cgi?id=1843898
+
+const ensureAlarm = async (name: string, periodInMinutes: number) => {
+	const existing = await chrome.alarms.get(name);
+	if (!existing) {
+		await chrome.alarms.create(name, {
+			periodInMinutes,
+		} as chrome.alarms.AlarmCreateInfo);
+	}
+};
+
+// ---------------------------------------------------------------------------
+// FIX: Firefox does not persist alarms between browser sessions (and its
+// background page is non-persistent), so the alarms must be re-created from
+// the saved settings every time the background script starts.
+// ---------------------------------------------------------------------------
+const restoreAlarms = async () => {
+	try {
+		const notificationsEnabled = await isNotificationFlagEnabled();
+		const badgeEnabled = await isBadgeIconFlagEnabled();
+		if (badgeEnabled) {
+			await ensureAlarm(BADGE_ICON_ALARM_NAME, 1);
+		}
+		if (notificationsEnabled) {
+			await ensureAlarm(POOLING_ALARM_NAME, POOLING_JUST_WENT_LIVE);
+		}
+	} catch (e) {
+		console.error("Failed to restore alarms", e);
+	}
+};
 
 // Firefox message handler - stores token directly to storage since popup gets suspended during auth
 const handleMessageFirefox = (
@@ -143,3 +176,8 @@ chrome.notifications.onClicked.addListener(
 chrome.runtime.onInstalled.addListener(
 	async (details: InstalledDetails) => await processOnInstallEvents(details),
 );
+
+// FIX: re-create the alarms when the browser starts...
+chrome.runtime.onStartup.addListener(restoreAlarms);
+// ...and every time the background script is (re)loaded, e.g. woken up by an event
+restoreAlarms();
