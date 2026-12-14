@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.5 (December 2026)
+
+### Fixes:
+- Ask for the Twitch host permissions in the popup when Firefox did not grant them after an update
+- Fix crash when loading followed streams fails to get the current user
+
 ## 4.3.4 (December 2026)
 
 ### Fixes:

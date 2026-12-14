@@ -82,7 +82,10 @@ export const useTwitchStore = create<TwitchState>()((set, get) => ({
 	getLivestreams: async () => {
 		get().setLoading();
 		try {
-			const user: ValidateTokenResponse = await getCurrentUser();
+			const user = await getCurrentUser();
+			if (!user) {
+				return;
+			}
 			const data: FollowedStream[] = await getAllFollowedStreams(user.user_id);
 			get().saveLivestreams(data);
 			await updateBadgeIcon(data.length);
