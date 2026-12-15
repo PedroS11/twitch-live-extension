@@ -83,6 +83,20 @@ export type GetFollowedStreamsResponse =
 	SearchPaginationResponse<TwitchFollowedStream>;
 
 //-----------------------------------------------------------------------------
+//--------------------------- GetFollowedChannels -----------------------------
+//-----------------------------------------------------------------------------
+
+export interface TwitchFollowedChannel {
+	broadcaster_id: string;
+	broadcaster_login: string;
+	broadcaster_name: string;
+	followed_at: string;
+}
+
+export type GetFollowedChannelsResponse =
+	SearchPaginationResponse<TwitchFollowedChannel>;
+
+//-----------------------------------------------------------------------------
 //----------------------------- Search Channels -------------------------------
 //-----------------------------------------------------------------------------
 
