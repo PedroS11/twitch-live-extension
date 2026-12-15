@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.0 (December 2026)
+
+### Functionalities:
+- Live and Offline tabs in Favorites to see offline followed channels and open their videos
+
 ## 4.3.5 (December 2026)
 
 ### Fixes:

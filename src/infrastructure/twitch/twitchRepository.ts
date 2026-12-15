@@ -2,6 +2,7 @@ import type { AxiosInstance, AxiosResponse } from "axios";
 import { API_BASE_URL, CLIENT_ID, OAUTH_BASE_URL } from "../../config";
 import { createTwitchInstance, getToken } from "./twitchHelpers";
 import {
+	GetFollowedChannelsResponse,
 	GetFollowedStreamsResponse,
 	GetStreamsResponse,
 	GetUsersResponse,
@@ -169,6 +170,38 @@ export const getTwitchFollowedStreams = async (
 	} catch (e) {
 		console.error(
 			"Error getting followed streams",
+			JSON.stringify(e?.response?.data) || e.message,
+		);
+		throw e;
+	}
+};
+
+/**
+ * Gets the channels that the user follows, live or offline. Requires the user:read:follows scope.
+ * @param {string} userId - The user whose followed channels to get. Must match the User ID in the bearer token.
+ * @param {string} after - The cursor used to get the next page of results.
+ * @param {number} first - Maximum number of objects to return. Maximum: 100.
+ */
+export const getTwitchFollowedChannels = async (
+	userId: string,
+	after = "",
+	first = 100,
+): Promise<GetFollowedChannelsResponse> => {
+	try {
+		const url = new URL(`${API_BASE_URL}/channels/followed`);
+		url.searchParams.append("user_id", userId);
+		url.searchParams.append("first", first.toString());
+		if (after) {
+			url.searchParams.append("after", after);
+		}
+
+		const response: AxiosResponse<GetFollowedChannelsResponse> =
+			await getApiInstance().get(url.href);
+
+		return response.data;
+	} catch (e) {
+		console.error(
+			"Error getting followed channels",
 			JSON.stringify(e?.response?.data) || e.message,
 		);
 		throw e;

@@ -32,7 +32,12 @@ export const HostPermissionsGate = ({ children }: { children: ReactNode }) => {
 			</Typography>
 			<Button
 				variant="outlined"
-				sx={{ color: "white", textTransform: "none" }}
+				sx={{
+					color: "white",
+					textTransform: "none",
+					borderColor: "rgba(169, 112, 255, 0.4)",
+					"&:hover": { borderColor: "rgba(169, 112, 255, 0.6)" },
+				}}
 				onClick={async () => {
 					// Must run directly in the click handler: browsers only allow
 					// permission requests from a user gesture

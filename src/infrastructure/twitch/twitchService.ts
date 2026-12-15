@@ -1,4 +1,5 @@
 import {
+	getTwitchFollowedChannels,
 	getTwitchFollowedStreams,
 	getTwitchStreams,
 	getTwitchUsers,
@@ -9,6 +10,7 @@ import {
 	GetFollowedStreamsResponse,
 	GetStreamsResponse,
 	GetUsersResponse,
+	TwitchFollowedChannel,
 	TwitchFollowedStream,
 	TwitchStream,
 	TwitchUser,
@@ -17,6 +19,7 @@ import {
 import {
 	FollowedStream,
 	FollowedStreamResponse,
+	FollowedChannel,
 	TopStream,
 	TopStreamResponse,
 } from "../../domain/twitch/service";
@@ -115,6 +118,40 @@ export const getAllFollowedStreams = async (
 		);
 		throw e;
 	}
+};
+
+/**
+ * Gets all channels the user follows, live or offline, sorted by name
+ * @param {string} userId - Twitch user id of the logged in user
+ */
+export const getFollowedChannels = async (
+	userId: string,
+): Promise<FollowedChannel[]> => {
+	let follows: TwitchFollowedChannel[] = [];
+	let cursor = "";
+	do {
+		const page = await getTwitchFollowedChannels(userId, cursor);
+		follows = [...follows, ...page.data];
+		cursor = page.pagination?.cursor ?? "";
+	} while (cursor);
+
+	const ids = follows.map((follow) => follow.broadcaster_id);
+
+	// The users endpoint accepts at most 100 ids per request
+	let users: TwitchUser[] = [];
+	for (let i = 0; i < ids.length; i += 100) {
+		const response = await getTwitchUsers(ids.slice(i, i + 100));
+		users = [...users, ...response.data];
+	}
+
+	return users
+		.map((user) => ({
+			id: user.id,
+			display_name: user.display_name,
+			profile_image_url: user.profile_image_url,
+			url: `https://twitch.tv/${user.login}/videos`,
+		}))
+		.sort((a, b) => a.display_name.localeCompare(b.display_name));
 };
 
 export const getNumberOfLivestreams = async (): Promise<number | null> => {
